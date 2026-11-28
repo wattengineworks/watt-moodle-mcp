@@ -207,3 +207,10 @@ TDD with pytest.
 - Create the GitHub org `wattengineworks`.
 - Confirm Moodle's version on the VPS, then confirm the function names and capabilities against that version.
 - The model choice (9B or 35B) is decided in the spike, using the finished server.
+
+## 11. Amendments found while planning (2026-11-28)
+
+1. The MCP Python SDK is 2.x. The server class is `MCPServer` (`mcp.server.mcpserver`); `FastMCP` no longer exists.
+2. Course dates use a `timezone` config key (default `UTC`; Glenn: `America/Winnipeg`) instead of "the server's time zone", which the Moodle API does not expose.
+3. The role also needs `moodle/course:visibility` (to create hidden courses), so the role has 7 capabilities.
+4. Verify does not absence-check a duplicate-CRN row, because its ID number belongs to the kept first occurrence. For the fixture it reports 3 rejected rows confirmed absent and 1 "not separately checked".
