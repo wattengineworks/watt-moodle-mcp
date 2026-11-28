@@ -11,6 +11,17 @@ An open-source [MCP](https://modelcontextprotocol.io) server that lets an AI mod
 - **The model never touches your data.** CSVs are read by the server from an inbox folder, not retyped by the model.
 - **Audit log.** Every Moodle write is logged in `logs/audit.jsonl`. The token is never logged.
 
+## IMPORTANT: put a human between the model and Moodle
+
+The dry run is not a gate. In testing, a small local model (Qwen 3.5 9B) previewed a plan, decided "no errors, I will now execute", and created 32 courses without asking. The server's defaults cannot stop that; only your client can.
+
+**In LM Studio, set `create_term_shells` to Ask and leave the read-only tools on Allow.** (In the right-hand Integrations panel, open `mcp/watt-moodle`, then Tools.) Then LM Studio shows you the exact arguments, including `"dry_run": false`, before anything is written to Moodle, and you can Proceed or Deny. Do not use "Allow all" with this server.
+
+| Tool | Setting |
+|---|---|
+| `get_site_info`, `find_course`, `list_inbox`, `plan_term_shells`, `verify_term_shells` | Allow |
+| `create_term_shells` | **Ask** |
+
 ## Install
 
 Needs [uv](https://docs.astral.sh/uv/). Create your work folder (Windows example):
