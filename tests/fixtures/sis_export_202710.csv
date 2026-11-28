@@ -1,0 +1,37 @@
+term_code,crn,subject,course_number,section,course_code,title,instructor_username,instructor_email,start_date,end_date,department
+202710,10101,BIOL,1010,A01,BIOL-1010-A01,Introductory Biology,jlopez,jlopez@example.edu,2027-01-11,2027-04-23,BIOL
+202710,10105,BIOL,1010,A02,BIOL-1010-A02,Introductory Biology,apatel,apatel@example.edu,2027-01-11,2027-04-23,BIOL
+202710,10106,BIOL,2020,A01,BIOL-2020-A01,Cell Biology,apatel,apatel@example.edu,2027-01-11,2027-04-23,BIOL
+202710,10107,BIOL,3030,A01,BIOL-3030-A01,Ecology,mchen,mchen@example.edu,2027-01-11,2027-04-23,BIOL
+202710,10110,CHEM,1010,A01,CHEM-1010-A01,General Chemistry,sokafor,sokafor@example.edu,2027-01-11,2027-04-23,CHEM
+202710,10114,CHEM,1010,A02,CHEM-1010-A02,General Chemistry,tnguyen,tnguyen@example.edu,2027-01-11,2027-04-23,CHEM
+202710,10116,CHEM,2020,A01,CHEM-2020-A01,Organic Chemistry I,tnguyen,tnguyen@example.edu,2027-01-11,2027-04-23,CHEM
+202710,10120,CHEM,3030,A01,CHEM-3030-A01,Analytical Methods,rbrown,rbrown@example.edu,2027-01-11,2027-04-23,CHEM
+202710,10122,COMP,1010,A01,COMP-1010-A01,Programming Fundamentals,kfox,kfox@example.edu,2027-01-11,2027-04-23,COMP
+202710,10125,COMP,1010,A02,COMP-1010-A02,Programming Fundamentals,dsingh,dsingh@example.edu,2027-01-11,2027-04-23,COMP
+202710,10127,COMP,2020,A01,COMP-2020-A01,Data Structures,dsingh,dsingh@example.edu,2027-01-11,2027-04-23,COMP
+202710,10130,COMP,3030,A01,COMP-3030-A01,Databases,lmoreau,lmoreau@example.edu,2027-01-11,2027-04-23,COMP
+202710,10133,ECON,1010,A01,ECON-1010-A01,Principles of Microeconomics,hkim,hkim@example.edu,2027-01-11,2027-04-23,ECON
+202710,10134,ECON,1010,A02,ECON-1010-A02,Principles of Microeconomics,bwalker,bwalker@example.edu,2027-01-11,2027-04-23,ECON
+202710,10137,ECON,2020,A01,ECON-2020-A01,Principles of Macroeconomics,bwalker,bwalker@example.edu,2027-01-11,2027-04-23,ECON
+202710,10140,ECON,3030,A01,ECON-3030-A01,Labour Economics,ezhou,ezhou@example.edu,2027-01-11,2027-04-23,ECON
+202710,10141,ENGL,1010,A01,ENGL-1010-A01,Academic Writing,jlopez,jlopez@example.edu,2027-01-11,2027-04-23,ENGL
+202710,10144,ENGL,1010,A02,ENGL-1010-A02,Academic Writing,apatel,apatel@example.edu,2027-01-11,2027-04-23,ENGL
+202710,10147,ENGL,2020,A01,ENGL-2020-A01,Modern Fiction,apatel,apatel@example.edu,2027-01-11,2027-04-23,ENGL
+202710,10151,ENGL,3030,A01,ENGL-3030-A01,Théâtre & Performance,mchen,mchen@example.edu,2027-01-11,2027-04-23,ENGL
+202710,10153,HIST,1010,A01,HIST-1010-A01,World History to 1500,sokafor,sokafor@example.edu,2027-01-11,2027-04-23,HIST
+202710,10155,HIST,1010,A02,HIST-1010-A02,World History to 1500,tnguyen,tnguyen@example.edu,2027-01-11,2027-04-23,HIST
+202710,10158,HIST,2020,A01,HIST-2020-A01,Canadian History,tnguyen,tnguyen@example.edu,2027-01-11,2027-04-23,HIST
+202710,10161,HIST,3030,A01,HIST-3030-A01,The Cold War,rbrown,rbrown@example.edu,2027-01-11,2027-04-23,HIST
+202710,10163,MATH,1010,A01,MATH-1010-A01,Calculus I,kfox,kfox@example.edu,2027-01-11,2027-04-23,MATH
+202710,10167,MATH,1010,A02,MATH-1010-A02,Calculus I,dsingh,dsingh@example.edu,2027-01-11,2027-04-23,MATH
+202710,10171,MATH,2020,A01,MATH-2020-A01,Linear Algebra,dsingh,dsingh@example.edu,2027-01-11,2027-04-23,MATH
+202710,10175,MATH,3030,A01,MATH-3030-A01,Statistics for Science,lmoreau,lmoreau@example.edu,2027-01-11,2027-04-23,MATH
+202710,10177,PSYC,1010,A01,PSYC-1010-A01,Introductory Psychology,hkim,hkim@example.edu,2027-01-11,2027-04-23,PSYC
+202710,10181,PSYC,1010,A02,PSYC-1010-A02,Introductory Psychology,bwalker,bwalker@example.edu,2027-01-11,2027-04-23,PSYC
+202710,10184,PSYC,2020,A01,PSYC-2020-A01,Research Methods,bwalker,bwalker@example.edu,2027-01-11,2027-04-23,PSYC
+202710,10187,PSYC,3030,A01,PSYC-3030-A01,Social Psychology,ezhou,ezhou@example.edu,2027-01-11,2027-04-23,PSYC
+202710,10110,CHEM,1010,A01,CHEM-1010-A01,General Chemistry,sokafor,sokafor@example.edu,2027-01-11,2027-04-23,CHEM
+202710,10990,CHEM,9999,A01,CHEM-9999-A01,Directed Studies in Chemistry,,,2027-01-11,2027-04-23,CHEM
+202710,10991,COMP,9998,A01,COMP-9998-A01,Special Projects in Computing,hkim,hkim@example.edu,2027-04-23,2027-01-11,COMP
+202710,10992,ECON,9997,A01,ECON-9997-A01,Special Topics in Extended Title Text Extended Title Text Extended Title Text Extended Title Text Extended Title Text Extended Title Text Extended Title Text Extended Title Text Extended Title Text Extended Title Text Extended Title Text Extended Title Text Extended Title Text Extended Title Text,ezhou,ezhou@example.edu,2027-01-11,2027-04-23,ECON
