@@ -86,7 +86,7 @@ def summarize_plan(plan: Plan) -> str:
         lines.append("Rejected rows:")
         lines += [f"- line {r.line} {r.course_code or '(no code)'} CRN {r.crn or '?'}: {r.reason}" for r in plan.rejected]
     if ready:
-        lines.append(f"Next step: call create_term_shells with plan_id {plan.plan_id} and dry_run true to preview.")
+        lines.append(f"Next step: call preview_term_shells with plan_id {plan.plan_id}.")
     else:
         lines.append("Nothing to create.")
     return "\n".join(lines)

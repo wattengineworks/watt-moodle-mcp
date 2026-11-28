@@ -46,7 +46,7 @@ def describe_dry_run(plan: Plan) -> str:
              f"Would create {len(cats)} categor{'y' if len(cats) == 1 else 'ies'} and {len(ready)} hidden course(s)."]
     lines += [f"- category {c.name} ({c.idnumber})" for c in cats]
     lines += [f"- course {c.shortname}: {c.fullname} in {c.category_idnumber}" for c in ready]
-    lines.append(f"Next step: call create_term_shells with plan_id {plan.plan_id} and dry_run false to create them.")
+    lines.append(f"Next step: show this preview to the user and ask if they want to go ahead. Only if they say yes, call create_term_shells with plan_id {plan.plan_id}.")
     return "\n".join(lines)
 
 

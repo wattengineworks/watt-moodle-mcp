@@ -69,13 +69,22 @@ class Tools:
         save_plan(plan, self.workdir.plans)
         return summarize_plan(plan)
 
-    @_safe
-    def create_term_shells(self, plan_id: str, dry_run: bool = True) -> str:
+    def _run(self, plan_id: str, dry_run: bool) -> str:
         plan = load_plan(plan_id, self.workdir.plans)
         source = self.workdir.inbox / plan.source_file
         return execute_plan(plan, self.moodle, source=source, plans_dir=self.workdir.plans,
                             audit_log=self.workdir.audit_log, dry_run=dry_run,
                             batch_size=self.config.batch_size)
+
+    @_safe
+    def preview_term_shells(self, plan_id: str) -> str:
+        """Read only: list what create_term_shells would do. Changes nothing."""
+        return self._run(plan_id, dry_run=True)
+
+    @_safe
+    def create_term_shells(self, plan_id: str) -> str:
+        """WRITES to Moodle: creates the categories and hidden courses in the plan."""
+        return self._run(plan_id, dry_run=False)
 
     @_safe
     def verify_term_shells(self, plan_id: str) -> str:

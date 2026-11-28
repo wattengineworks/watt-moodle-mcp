@@ -38,7 +38,7 @@ def _check_course(plan: Plan, c, found: dict | None) -> str:
 def verify_plan(plan: Plan, moodle: MoodleAPI, workdir: Workdir) -> VerifyResult:
     if plan.status != "executed":
         raise PlanError(f"Plan {plan.plan_id} has not been run yet. Call create_term_shells "
-                        "with dry_run false first.")
+                        "first (after the user approves the preview).")
 
     rows: list[tuple[str, str, str, str]] = []  # (outcome, shortname/crn, course_code, detail)
     ok = bad = 0

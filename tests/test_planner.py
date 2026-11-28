@@ -36,4 +36,4 @@ def test_save_load_roundtrip_and_summary(source, moodle, config, workdir):
     assert again == plan
     text = summarize_plan(plan)
     assert "32 course(s) ready" in text and "4 row(s) rejected" in text
-    assert "line 37" in text and "create_term_shells" in text
+    assert "line 37" in text and "preview_term_shells" in text

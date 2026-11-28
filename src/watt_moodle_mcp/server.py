@@ -1,4 +1,4 @@
-"""Register the six tools with the MCP server (stdio)."""
+"""Register the seven tools with the MCP server (stdio)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,9 @@ from .tools import Tools
 
 INSTRUCTIONS = (
     "Tools for Moodle term setup. Workflow: list_inbox -> plan_term_shells -> "
-    "create_term_shells (dry_run true, then false) -> verify_term_shells. "
+    "preview_term_shells -> show the preview to the user and wait for their approval -> "
+    "create_term_shells -> verify_term_shells. Never call create_term_shells before the user "
+    "has seen the preview and said to go ahead. "
     "Always repeat tool results to the user exactly; never invent numbers."
 )
 
@@ -38,9 +40,14 @@ def build_server(tools: Tools) -> MCPServer:
         return tools.plan_term_shells(file)
 
     @server.tool()
-    def create_term_shells(plan_id: str, dry_run: bool = True) -> str:
-        """Create the categories and hidden courses in a saved plan. Use dry_run true first to preview."""
-        return tools.create_term_shells(plan_id, dry_run)
+    def preview_term_shells(plan_id: str) -> str:
+        """Show what create_term_shells would create for a saved plan. Read only: changes nothing in Moodle."""
+        return tools.preview_term_shells(plan_id)
+
+    @server.tool()
+    def create_term_shells(plan_id: str) -> str:
+        """WRITES to Moodle: create the categories and hidden courses in a saved plan. Only call after the user approved the preview."""
+        return tools.create_term_shells(plan_id)
 
     @server.tool()
     def verify_term_shells(plan_id: str) -> str:

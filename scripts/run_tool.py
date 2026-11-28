@@ -5,7 +5,8 @@ Usage (from the project folder):
 Examples:
   uv run python scripts\\run_tool.py get_site_info
   uv run python scripts\\run_tool.py plan_term_shells sis_export_202710.csv
-  uv run python scripts\\run_tool.py create_term_shells <plan_id> true
+  uv run python scripts\\run_tool.py preview_term_shells <plan_id>
+  uv run python scripts\\run_tool.py create_term_shells <plan_id>
 Work folder: env WATT_MOODLE_WORKDIR, else the default next to the project.
 """
 import os
