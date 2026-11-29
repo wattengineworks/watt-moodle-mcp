@@ -2,6 +2,8 @@
 
 ## v0.1.0-ep1 (Episode 1: new-term course shells)
 
+- Fixed: `verify_term_shells` on a plan with nothing to create no longer tells the model to call `create_term_shells`. If everything already exists it verifies normally; if no row is usable it says nothing more to do.
+
 - Tools: get_site_info, find_course, list_inbox, plan_term_shells, preview_term_shells (read only),
   create_term_shells (the only tool that writes; no dry_run flag), verify_term_shells.
 - Moodle functions allowlisted: core_webservice_get_site_info, core_course_get_categories,

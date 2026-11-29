@@ -36,7 +36,12 @@ def _check_course(plan: Plan, c, found: dict | None) -> str:
 
 
 def verify_plan(plan: Plan, moodle: MoodleAPI, workdir: Workdir) -> VerifyResult:
-    if plan.status != "executed":
+    if plan.status != "executed" and plan.count("ready") == 0:
+        if plan.count("already_exists") == 0:
+            raise PlanError(f"Plan {plan.plan_id} has no courses to create or check. "
+                            "Nothing more to do for this file.")
+        # Everything already exists in Moodle: nothing to create, so just check it.
+    elif plan.status != "executed":
         raise PlanError(f"Plan {plan.plan_id} has not been run yet. Call create_term_shells "
                         "first (after the user approves the preview).")
 

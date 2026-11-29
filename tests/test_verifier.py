@@ -51,3 +51,25 @@ def test_rerun_is_all_already_exists(source, moodle, config, workdir):
     (workdir.inbox / source.name).write_bytes((workdir.processed / source.name).read_bytes())
     second = build_plan(workdir.inbox / source.name, moodle, config)
     assert second.count("already_exists") == 32 and second.count("ready") == 0
+
+
+def test_verify_when_everything_already_exists_never_says_create(source, moodle, config, workdir):
+    first = executed(source, moodle, config, workdir)
+    verify_plan(first, moodle, workdir)
+    (workdir.inbox / source.name).write_bytes((workdir.processed / source.name).read_bytes())
+    second = build_plan(workdir.inbox / source.name, moodle, config)
+    result = verify_plan(second, moodle, workdir)
+    assert result.passed and "VERIFIED: 32 of 32" in result.summary
+    assert "create_term_shells" not in result.summary
+
+
+def test_verify_plan_with_nothing_usable_does_not_mention_create(tmp_path, moodle, config, workdir):
+    bad = workdir.inbox / "all_bad.csv"
+    header = ("term_code,crn,subject,course_number,section,course_code,title,"
+              "instructor_username,instructor_email,start_date,end_date,department\n")
+    bad.write_text(header + "202710,1,BIOL,1010,A01,BIOL-1010-A01,T,,,2027-01-11,2027-04-23,BIOL\n",
+                   encoding="utf-8")
+    plan = build_plan(bad, moodle, config)
+    with pytest.raises(PlanError) as e:
+        verify_plan(plan, moodle, workdir)
+    assert "create_term_shells" not in str(e.value)
