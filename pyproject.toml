@@ -1,6 +1,6 @@
 [project]
 name = "watt-moodle-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "MCP server for safe Moodle admin automation with local AI models (Watt Engineworks)."
 readme = "README.md"
 license = "MIT"

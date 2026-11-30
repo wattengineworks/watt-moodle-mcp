@@ -26,5 +26,46 @@ So the server has exactly **one tool that writes to Moodle: `create_term_shells`
 
 ## Install
 
-Needs [uv](https://docs.astral.sh/uv/). Create your work folder (Windows example):
+Windows, PowerShell. No Git or Python install needed; uv fetches everything.
 
+1. Set up Moodle first: [docs/moodle-setup.md](docs/moodle-setup.md) (web services, a bot user, a narrow role, a token).
+2. Install uv, then close and reopen PowerShell:
+
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+3. Create the work folder (`inbox`, `plans`, `processed`, `failed`, `logs`, `config.toml`) in your user folder:
+
+   ```powershell
+   uvx --from https://github.com/wattengineworks/watt-moodle-mcp/archive/refs/tags/v0.1.1-ep1.zip watt-moodle-mcp init
+   ```
+
+4. Put your Moodle address and token in the config file, save, close:
+
+   ```powershell
+   notepad $HOME\watt-moodle\config.toml
+   ```
+
+   Keep this file private. Never paste the token into a chat.
+5. In LM Studio, open the right-hand Integrations panel, Install, Edit mcp.json, and add this server:
+
+   ```json
+   {
+     "mcpServers": {
+       "watt-moodle": {
+         "command": "uvx",
+         "args": ["--from", "https://github.com/wattengineworks/watt-moodle-mcp/archive/refs/tags/v0.1.1-ep1.zip", "watt-moodle-mcp"]
+       }
+     }
+   }
+   ```
+
+6. Restart LM Studio. `mcp/watt-moodle` should list **7 tools**. Set `create_term_shells` to **Ask** and the other six to Allow (table above).
+7. Test: in a new chat, ask "Use get_site_info." It should name your Moodle site and the bot user.
+
+The work folder defaults to `%USERPROFILE%\watt-moodle`. To use another folder, add `"--workdir", "C:\\path\\to\\folder"` to `args` (and to the `init` command).
+
+## Undo
+
+There is no delete tool. To remove what a run created, use Moodle itself: delete the term's category with **Delete all** (the default *moves* the courses instead), or use Site administration > Courses > Upload courses with a CSV of `shortname,delete` rows (`delete` = 1), Upload mode "Only update existing courses" and Allow deletes = Yes. Back up first.
