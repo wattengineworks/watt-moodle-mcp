@@ -6,7 +6,7 @@ from .config import Config
 from .executor import execute_plan
 from .moodle_client import MoodleAPI, MoodleError
 from .plan import PlanError, load_plan, save_plan
-from .planner import build_plan, find_course_by, summarize_plan
+from .planner import build_plan, find_course_by, summarize_plan, write_rejected_csv
 from .sis_csv import CsvFileError
 from .verifier import verify_plan
 from .workdir import Workdir, WorkdirError
@@ -67,7 +67,7 @@ class Tools:
         source = self.workdir.inbox_file(file)
         plan = build_plan(source, self.moodle, self.config)
         save_plan(plan, self.workdir.plans)
-        return summarize_plan(plan)
+        return summarize_plan(plan, write_rejected_csv(plan, self.workdir.plans))
 
     def _run(self, plan_id: str, dry_run: bool) -> str:
         plan = load_plan(plan_id, self.workdir.plans)

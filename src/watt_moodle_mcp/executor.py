@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import csv
 import json
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -39,13 +41,37 @@ def check_runnable(plan: Plan, source: Path | None) -> None:
                         "Make a new plan with plan_term_shells.")
 
 
-def describe_dry_run(plan: Plan) -> str:
+PREVIEW_LIST_MAX = 40
+PREVIEW_SAMPLE = 10
+
+
+def write_preview_csv(plan: Plan, plans_dir: Path) -> Path:
+    """Write every course the plan would create to plans/<plan_id>-preview.csv."""
+    path = plans_dir / f"{plan.plan_id}-preview.csv"
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["line", "shortname", "fullname", "category"])
+        for c in plan.courses:
+            if c.status == "ready":
+                w.writerow([c.line, c.shortname, c.fullname, c.category_idnumber])
+    return path
+
+
+def describe_dry_run(plan: Plan, plans_dir: Path | None = None) -> str:
     cats = [c for c in plan.categories if c.status == "to_create"]
     ready = [c for c in plan.courses if c.status == "ready"]
     lines = [f"DRY RUN for plan {plan.plan_id}: nothing was changed in Moodle.",
              f"Would create {len(cats)} categor{'y' if len(cats) == 1 else 'ies'} and {len(ready)} hidden course(s)."]
     lines += [f"- category {c.name} ({c.idnumber})" for c in cats]
-    lines += [f"- course {c.shortname}: {c.fullname} in {c.category_idnumber}" for c in ready]
+    if len(ready) <= PREVIEW_LIST_MAX:
+        lines += [f"- course {c.shortname}: {c.fullname} in {c.category_idnumber}" for c in ready]
+    else:
+        per_cat = Counter(c.category_idnumber for c in ready)
+        lines += [f"{n} course(s) in {cat}." for cat, n in sorted(per_cat.items())]
+        lines.append(f"First {PREVIEW_SAMPLE} of {len(ready)} courses:")
+        lines += [f"- course {c.shortname}: {c.fullname} in {c.category_idnumber}" for c in ready[:PREVIEW_SAMPLE]]
+    if plans_dir is not None:
+        lines.append(f"Full list of courses saved for the admin: {write_preview_csv(plan, plans_dir)}")
     lines.append(f"Next step: show this preview to the user and ask if they want to go ahead. Only if they say yes, call create_term_shells with plan_id {plan.plan_id}.")
     return "\n".join(lines)
 
@@ -54,7 +80,7 @@ def execute_plan(plan: Plan, moodle: MoodleAPI, *, source: Path | None, plans_di
                  audit_log: Path, dry_run: bool = True, batch_size: int = 10) -> str:
     check_runnable(plan, source)
     if dry_run:
-        return describe_dry_run(plan)
+        return describe_dry_run(plan, plans_dir)
 
     plan.status = "executing"
     save_plan(plan, plans_dir)

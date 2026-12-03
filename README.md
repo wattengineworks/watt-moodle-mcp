@@ -38,7 +38,7 @@ Windows, PowerShell. No Git or Python install needed; uv fetches everything.
 3. Create the work folder (`inbox`, `plans`, `processed`, `failed`, `logs`, `config.toml`) in your user folder:
 
    ```powershell
-   uvx --from https://github.com/wattengineworks/watt-moodle-mcp/archive/refs/tags/v0.1.1-ep1.zip watt-moodle-mcp init
+   uvx --from https://github.com/wattengineworks/watt-moodle-mcp/archive/refs/tags/v0.1.2-ep1.zip watt-moodle-mcp init
    ```
 
 4. Put your Moodle address and token in the config file, save, close:
@@ -55,7 +55,8 @@ Windows, PowerShell. No Git or Python install needed; uv fetches everything.
      "mcpServers": {
        "watt-moodle": {
          "command": "uvx",
-         "args": ["--from", "https://github.com/wattengineworks/watt-moodle-mcp/archive/refs/tags/v0.1.1-ep1.zip", "watt-moodle-mcp"]
+         "args": ["--from", "https://github.com/wattengineworks/watt-moodle-mcp/archive/refs/tags/v0.1.2-ep1.zip", "watt-moodle-mcp"],
+         "timeout": 600000
        }
      }
    }
@@ -63,6 +64,10 @@ Windows, PowerShell. No Git or Python install needed; uv fetches everything.
 
 6. Restart LM Studio. `mcp/watt-moodle` should list **7 tools**. Set `create_term_shells` to **Ask** and the other six to Allow (table above).
 7. Test: in a new chat, ask "Use get_site_info." It should name your Moodle site and the bot user.
+
+`"timeout": 600000` gives each tool call up to 10 minutes. Without it LM Studio cut off planning a 5,000-row file ("request timed out"). In our tests, planning took about 15 seconds for 500 rows, about 1 minute for 2,000, and about 2 minutes for 5,000 (one small VPS).
+
+Each plan also writes two files to `plans\` for you (not the model): `<plan-id>-rejected.csv` (every bad row with its line, CRN and reason, written before anything is created) and `<plan-id>-preview.csv` (every course the run would create). For files over 40 courses the model sees counts per department and the first 10 courses; the full list is in the preview file.
 
 The work folder defaults to `%USERPROFILE%\watt-moodle`. To use another folder, add `"--workdir", "C:\\path\\to\\folder"` to `args` (and to the `init` command).
 

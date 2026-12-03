@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import csv
 import secrets
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, time, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -23,6 +25,17 @@ def find_course_by(moodle: MoodleAPI, field: str, value: str) -> dict | None:
     result = moodle.call("core_course_get_courses_by_field", {"field": field, "value": value})
     courses = (result or {}).get("courses") or []
     return courses[0] if courses else None
+
+
+LOOKUP_WORKERS = 6
+
+
+def find_courses_by_idnumber(moodle: MoodleAPI, idnumbers: list[str]) -> list[dict | None]:
+    """Look up many courses by ID number, a few at a time (read only), keeping the input order."""
+    if len(idnumbers) < 2:
+        return [find_course_by(moodle, "idnumber", i) for i in idnumbers]
+    with ThreadPoolExecutor(max_workers=LOOKUP_WORKERS) as pool:
+        return list(pool.map(lambda i: find_course_by(moodle, "idnumber", i), idnumbers))
 
 
 def new_plan_id(now: datetime) -> str:
@@ -55,7 +68,8 @@ def build_plan(source: Path, moodle: MoodleAPI, config: Config, *, now: datetime
             cat.status, cat.moodle_id = "exists", int(existing["id"])
     plan.categories = wanted
 
-    for row in parsed.valid:
+    found = find_courses_by_idnumber(moodle, [row.idnumber for row in parsed.valid])
+    for row, existing in zip(parsed.valid, found):
         course = PlannedCourse(
             line=row.line, crn=row.crn, course_code=row.course_code, idnumber=row.idnumber,
             shortname=row.shortname, fullname=row.fullname,
@@ -64,7 +78,6 @@ def build_plan(source: Path, moodle: MoodleAPI, config: Config, *, now: datetime
             enddate=int(datetime.combine(row.end_date, time(0), tz).timestamp()),
             instructor_username=row.instructor_username, instructor_email=row.instructor_email,
         )
-        existing = find_course_by(moodle, "idnumber", row.idnumber)
         if existing:
             course.status, course.moodle_id = "already_exists", int(existing["id"])
             course.message = "A course with this ID number already exists; it will be left alone."
@@ -72,7 +85,22 @@ def build_plan(source: Path, moodle: MoodleAPI, config: Config, *, now: datetime
     return plan
 
 
-def summarize_plan(plan: Plan) -> str:
+REJECTED_LIST_MAX = 20
+
+
+def write_rejected_csv(plan: Plan, plans_dir: Path) -> Path | None:
+    """Write every rejected row to plans/<plan_id>-rejected.csv (for the admin, not the model)."""
+    if not plan.rejected:
+        return None
+    path = plans_dir / f"{plan.plan_id}-rejected.csv"
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["line", "crn", "course_code", "reason"])
+        w.writerows([r.line, r.crn, r.course_code, r.reason] for r in plan.rejected)
+    return path
+
+
+def summarize_plan(plan: Plan, rejected_file: Path | None = None) -> str:
     ready = plan.count("ready")
     lines = [
         f"Plan {plan.plan_id} for {plan.source_file} ({plan.term_name}) on {plan.site_name or plan.moodle_url}:",
@@ -84,7 +112,12 @@ def summarize_plan(plan: Plan) -> str:
         lines.append("Categories to create: " + ", ".join(f"{c.name} ({c.idnumber})" for c in new_cats))
     if plan.rejected:
         lines.append("Rejected rows:")
-        lines += [f"- line {r.line} {r.course_code or '(no code)'} CRN {r.crn or '?'}: {r.reason}" for r in plan.rejected]
+        shown = plan.rejected[:REJECTED_LIST_MAX]
+        lines += [f"- line {r.line} {r.course_code or '(no code)'} CRN {r.crn or '?'}: {r.reason}" for r in shown]
+        if len(plan.rejected) > len(shown):
+            lines.append(f"...and {len(plan.rejected) - len(shown)} more.")
+        if rejected_file:
+            lines.append(f"Full list of rejected rows saved for the admin: {rejected_file}")
     if ready:
         lines.append(f"Next step: call preview_term_shells with plan_id {plan.plan_id}.")
     else:

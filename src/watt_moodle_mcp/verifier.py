@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from .moodle_client import MoodleAPI
 from .plan import Plan, PlanError
-from .planner import find_course_by
+from .planner import find_course_by, find_courses_by_idnumber
 from .workdir import Workdir
 
 
@@ -47,8 +47,9 @@ def verify_plan(plan: Plan, moodle: MoodleAPI, workdir: Workdir) -> VerifyResult
 
     rows: list[tuple[str, str, str, str]] = []  # (outcome, shortname/crn, course_code, detail)
     ok = bad = 0
-    for c in plan.courses:
-        problem = _check_course(plan, c, find_course_by(moodle, "idnumber", c.idnumber))
+    found = find_courses_by_idnumber(moodle, [c.idnumber for c in plan.courses])
+    for c, hit in zip(plan.courses, found):
+        problem = _check_course(plan, c, hit)
         if problem:
             bad += 1
             rows.append(("PROBLEM", c.shortname, c.course_code, problem))
